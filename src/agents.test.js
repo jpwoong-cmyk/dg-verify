@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {orchestrate,decodeEntries} from './agents.js';
+const entry={un:'UN1950',name:'Aerosols, flammable',packages:1,quantity:4,unit:'KG',evidence:'1 box x 4 kg'};const response=e=>({message:{content:JSON.stringify({entries:e})}});
+test('automatic recovery from invalid JSON',async()=>{let n=0;const r=await orchestrate({models:['a'],image:'full',crop:'crop',ask:async p=>{n++;if(n===1)return {message:{content:'{'}};if(n===2)assert.equal(p.image,'crop');return response([entry]);}});assert.equal(n,3);assert.equal(r.complete,true);assert.equal(r.entries[0].quantity,'4');});
+test('bounded attempts retain partial extraction',async()=>{let n=0;const r=await orchestrate({models:['a','b'],image:'full',ask:async()=>{n++;if(n===1)return response([{un:'UN1950'}]);throw Error('timeout');}});assert.equal(n,3);assert.equal(r.complete,false);assert.equal(r.entries[0].un,'UN1950');});
+test('truncated response rejected',()=>assert.throws(()=>decodeEntries({done_reason:'length',message:{content:'{}'}})));
