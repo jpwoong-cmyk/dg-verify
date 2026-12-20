@@ -18,6 +18,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/configure-pages@v5
+        id: pages
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Build Windows setup launcher
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: '0'
+        run: |
+          mkdir -p public/downloads
+          go build -trimpath -ldflags "-X main.site=$SITE" -o public/downloads/DG-Verify-Setup.exe installer/main.go
       - run: npm install
       - run: npm test
       - run: npm run build
