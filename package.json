@@ -1,1 +1,17 @@
-{"name":"dg-verify","version":"0.3.0","type":"module","scripts":{"dev":"vite","build":"vite build","test":"node --test"},"dependencies":{"pdfjs-dist":"4.10.38","xlsx":"https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"},"devDependencies":{"vite":"6.4.1"}}
+{
+  "name": "dg-verify",
+  "version": "0.4.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pdfjs-dist": "4.10.38",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "vite": "6.4.1"
+  }
+}
