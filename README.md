@@ -1,4 +1,4 @@
-# DG Verify v1.0 · Source-first Visual Workstation
+# DG Verify v1.1 · The Document Office
 
 Local-first DGD/AWB versus NOTOC review. No cloud inference. The source is authoritative; this is not regulatory approval or a substitute for human source review.
 
@@ -37,3 +37,10 @@ Existing Ollama integration retained. Configure `OLLAMA_ORIGINS` for the GitHub 
 
 ## Limitations
 Production Vite build requires npm dependencies; live Ollama, scanned handwriting extraction, browser PDF.js and SheetJS end-to-end upload, and runtime resource usage remain unverified. The source-review workflow remains necessary for unresolved pages and missing AWB links. No model downloads required for existing configurations. Worksheet is a read-only HTML reconstruction, not a pixel-identical Excel renderer. Exact highlighting only for unique text-layer matches. Do not treat zero missing entries as clearance when extraction is incomplete. No shipment documents or fixture data are included in the ZIP.
+
+## v1.1 UI-only update
+- The existing v1.0 source extraction, model routing, workbook mapping, verification, workstation rendering, and main processing logic are byte-for-byte unchanged.
+- Enlarged articulated SVG robots have distinct coffee, phone and dozing idle poses; arrival triggers a one-time jump and surprised face, followed by focused reading, typing or comparison.
+- Relaxed is the default pace, with Normal and Fast alternatives. Longer trips take more time. Idle and working poses run independently of inference. The live panel is authoritative; the animation panel replays recorded events and can lag. Adjacent events are combined, and large backlogs are condensed (with a visible count) so the animation does not replay indefinitely. Results are available immediately on completion. Pause motion settles the animation to the current state rather than holding queued events. Reduced-motion preference is respected.
+- The archive scene shows sorting, packing, walking with the folder, delivery and a final gesture toward the results. The office scrolls horizontally on narrow screens to preserve character size. All art and motion use local SVG/CSS/JS, with no new models or dependencies.
+- Retained 35/35 automated tests passed. Chromium fixture exercised idle props, alert and working expressions, relaxed handover, fast pacing, archive delivery, immediate result availability, missing-entry source click, 4.96 row selection, pause/reset, reduced motion, and narrow-screen horizontal scrolling without page errors. This is a browser fixture, not end-to-end live Ollama validation.
