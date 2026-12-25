@@ -3,9 +3,11 @@ import {nativeEntries,validateAI} from './extract.js';
 import {ocrPrompt} from './router.js';
 const clean=v=>typeof v==='string'?v.trim()||null:typeof v==='number'&&Number.isFinite(v)?String(v):null;
 export function decodeEntries(response){if(response?.done_reason==='length')throw Error('Model output truncated');const raw=response?.message?.content;if(typeof raw!=='string'||!raw.trim())throw Error('Empty model response');const data=JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));const entries=Array.isArray(data?.entries)?data.entries:Array.isArray(data)?data:data&&typeof data==='object'&&Object.hasOwn(data,'un')&&Object.hasOwn(data,'evidence')?[data]:null;if(!entries)throw Error('Missing entries array');return entries.filter(e=>e&&typeof e==='object'&&!Array.isArray(e)).map(e=>Object.fromEntries([...fields,'evidence'].map(k=>[k,clean(e[k])])));}
-const valid=e=>!!(un(e.un)&&e.name&&/^\d+$/.test(e.packages??'')&&Number(e.packages)>0&&/^\d+(?:\.\d+)?$/.test(e.quantity??'')&&Number(e.quantity)>0&&/^(KG|L)$/i.test(e.unit??'')&&e.class&&e.evidence);
-export const quality=es=>es.length>0&&es.every(valid);
+const valid=e=>!!(!e.extractionWarning&&un(e.un)&&e.name&&/^\d+$/.test(e.packages??'')&&Number(e.packages)>0&&/^\d+(?:\.\d+)?$/.test(e.quantity??'')&&Number(e.quantity)>0&&/^(KG|L)$/i.test(e.unit??'')&&e.class&&e.evidence);
+export const quality=es=>es.length>0&&es.every(valid)&&!hasRepeats(es);
 const sig=e=>[un(e.un),String(e.packages),String(Number(e.quantity)),String(e.unit).toUpperCase(),String(e.basis??'').toUpperCase(),String(e.overpack??'').toUpperCase()].join('|');
+const repeatKey=e=>sig(e)+'|'+String(e.evidence??'').trim().replace(/\s+/g,' ').toUpperCase();
+function hasRepeats(es){const keys=es.filter(e=>e.evidence).map(repeatKey);return new Set(keys).size!==keys.length;}
 const compareSets=(a,b)=>a.map(sig).sort().join('\n')===b.map(sig).sort().join('\n');
 const score=es=>es.reduce((n,e)=>n+(valid(e)?10:0)+['un','name','packages','quantity','unit','evidence'].filter(k=>e[k]).length,0);
 export async function processPage({text='',image,crop,route,ask,onStage=()=>{}}){
@@ -19,12 +21,14 @@ export async function processPage({text='',image,crop,route,ask,onStage=()=>{}})
  // Scans and unsupported native layouts receive independent full-page vision, never a fixed crop alone.
  if(vision)await invoke({kind:'vision',role:'Full-page vision review',model:vision,image,text:''});
  const complete=attempts.filter(quality);let conflict=complete.length>1&&!complete.every(x=>compareSets(x,complete[0]));
- if((!complete.length||conflict)&&calls<maxCalls&&vision){const alternate=route.vision.find(m=>m!==vision)??vision;await invoke({kind:'vision',role:'Automatic independent recovery',model:alternate,image,text:'',recovery:true});}
+ if((!complete.length||conflict)&&calls<maxCalls&&vision){const alternate=route.vision.find(m=>m!==vision)??vision;await invoke({kind:'vision',role:'Automatic independent recovery',model:alternate,image,crop,text:'',recovery:true,focused:!!crop});}
  const good=attempts.filter(quality);conflict=good.length>1&&!good.every(x=>compareSets(x,good[0]));
- const best=[...(good.length?good:attempts)].sort((a,b)=>score(b)-score(a))[0]??[];
+ const selected=[...(good.length?good:attempts)].sort((a,b)=>score(b)-score(a))[0]??[];
+ const seen=new Set();let repeats=false;const best=selected.filter(e=>{const key=sig(e)+'|'+String(e.evidence??'').trim().replace(/\s+/g,' ').toUpperCase();if(e.evidence&&seen.has(key)){repeats=true;return false;}seen.add(key);return true;});
+ if(repeats)diagnostics.push('Repeated identical AI candidate with identical evidence; shown once as unresolved. Check whether the original declares separate identical groups. All raw candidates retained.');
  // Do not silently resolve competing group sets or hide discarded extra rows.
  const inconsistent=attempts.some(a=>a.length!==best.length);if(conflict||inconsistent)diagnostics.push('Extraction attempts disagree on package groups or quantity/basis. Inspect original page and all candidates.');
  if(!best.length)diagnostics.push('No usable extraction. Install/configure a compatible local vision model or inspect original page.');
- const settled=quality(best)&&!conflict&&!inconsistent&&!best.some(e=>e.extractionWarning);
+ const settled=quality(best)&&!repeats&&!conflict&&!inconsistent&&!best.some(e=>e.extractionWarning);
  return {entries:best.map(e=>({...e,unverified:true,extractionWarning:[e.extractionWarning,!settled?'Automatic extraction unresolved; inspect source and candidates.':null].filter(Boolean).join(' ')})),complete:settled,diagnostics,transcripts,candidates:attempts,method:'Local agent pipeline'};
 }
