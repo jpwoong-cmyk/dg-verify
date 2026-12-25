@@ -1,19 +1,31 @@
-# DG Verify 0.8 | Local specialist pipeline
+# DG Verify v0.9 · Visual Intelligence Workstation
 
-Preliminary document reconciliation, not regulatory approval or an operational release. Source DGD / explicit AWB DG declaration is authoritative. Unknown fields remain unknown; AI outputs, OCR and inferred shipment associations require original-source review.
+Local-first DGD/AWB versus NOTOC review. No cloud inference. The source is authoritative; this is not regulatory approval or a substitute for human source review.
 
-## Install / deploy
-- Replace the repository contents with the ZIP contents (including `src` and `.github`). Commit to `main`; the existing Pages workflow installs dependencies, runs tests and builds the static website. Do not upload shipment files into the repository.
-- IT installs Ollama locally on the Windows workstation. Set the user environment variable `OLLAMA_ORIGINS` to the exact web app origin (e.g. `https://jpwoong-cmyk.github.io`) and `OLLAMA_NO_CLOUD=1`, then fully exit/restart Ollama. Do not expose the Ollama server beyond loopback. Browser local-network permission may be required. The site itself is served by GitHub Pages; shipment inference is loopback-only. Local model setup downloads weights, not shipment data. Browser policy may block local access; use `npm run dev` on the workstation if necessary and add the exact localhost origin to Ollama settings. Do not disable browser security.
-- Recommended initial setup: `ollama pull glm-ocr:q8_0` and `ollama pull gemma3:4b` (skip existing models). Alternatively use the app's explicit Download/test control. Free storage and runtime RAM must be sufficient. No automatic model downloads during checking. Use an Ollama release supporting your selected vision models. Test with synthetic image in settings before handling cargo.
-- Staff: upload source PDF(s) and NOTOC XLS/XLSX, click Check documents. If the workbook layout is ambiguous, confirm the column mapping. Review each original source page and discrepancies; export the preliminary JSON report if required.
+## Install and deploy
+Replace the repository files with the contents of this ZIP (including `.github/workflows/pages.yml`). Commit to `main`. GitHub Actions runs npm install, tests, Vite build and Pages deployment. Confirm the workflow succeeds, then hard-refresh the live page. No document data is included in this source package.
 
-## Routing
-- Native PDF text + conservative ID8000 rules where applicable.
-- GLM-OCR specialist with `Text Recognition:`; DeepSeek OCR optional markdown adapter. Separate plain-text OCR from JSON extraction.
-- General-purpose vision model interprets OCR/native text; independent full-page vision extraction; automatic alternate recovery if needed. Up to five model calls per page. All candidate disagreements stay visible. No manual retry button. Reuse same model between calls; request unloading before switching and at batch end. Do not assume unloading will succeed under memory pressure. This is an application-controlled sequential pipeline, not self-directed agents.
-- Supported installed local model names only: GLM-OCR, DeepSeek-OCR, Gemma 3 vision sizes, Qwen2.5-VL, Qwen3-VL. Preferences stored locally in browser; settings panel is not an access-controlled admin interface. Model aliases/families not recognised require a new adapter or allowlist update. Never choose cloud models. Set `OLLAMA_NO_CLOUD=1` as an extra server-side safeguard; app cannot attest the server's settings.
-- All AI/OCR-derived entries are provisional. Automatic completeness checks assess core fields, not truth. No AWB inferred from filenames. Preserve gross/net, distinct package groups and overpacks. Unresolved scans and mismatches are reported, not silently accepted. Human review is required.
+Local development: Node 22, `npm install`, `npm test`, `npm run dev` or `npm run build`.
 
-## Tests and limitations
-`npm test` runs pure JavaScript tests with simulated AI responses. Local text-layer regression was run on previous PDFs using PyMuPDF coordinates adapted to the JS parser, not the real PDF.js browser runtime. Full npm/Vite browser build, live Ollama integration, scanned/handwritten recognition and actual XLS workbook end-to-end reconciliation were not validated in the authoring environment. No independent Tesseract OCR in this release. Model choices are hypotheses until measured on actual documents. Browser memory includes retained page previews; model context limited to 8192 tokens; long pages can still truncate and require review. Never treat completion or model agreement as DG accuracy or compliance.
+## Use
+1. Upload the DGD/AWB PDFs and original XLS/XLSX NOTOC.
+2. Click Check documents. The office displays real intake, extraction, OCR, interpretation, vision/recovery, mapping and comparison events. A courier replays actual handoffs, including returns to intake, without delaying document processing. The live status is separate from the visual replay. Pause motion or enable reduced-motion accessibility if desired.
+3. Open visual verification results. The left pane is a read-only worksheet preview retaining original row/column numbers, merged-cell spans where available, and unmodified displayed cell values. Scroll horizontally/vertically; the row number and source-link column are sticky. Use issue filtering or the row-window controls for longer sheets. Select a row or specific cell to view the associated original PDF page, quoted evidence, and field comparison. Zoom or open the full page. Highlights use unique literal PDF text-layer matches only; scanned pages and ambiguous locations have no invented coordinates.
+4. Check the unlinked source entries and empty pages below the worksheet, and the unlinked NOTOC rows in the sheet. Review technical details and source edits in the collapsed detailed comparison panel. The original workbook is never edited. A candidate association is not confirmation. Do not treat unresolved or unlinked entries as proof that a shipment is missing. Confirm every source page and resolve discrepancies before operational use.
+
+## Local AI
+Existing Ollama integration retained. Configure `OLLAMA_ORIGINS` for the GitHub Pages origin, `OLLAMA_NO_CLOUD=1`, restart Ollama and allow the browser's local-network permission. GLM-OCR and Gemma are supported as separate specialists; no additional model download is required if already installed. Installed compatible models are routed sequentially. No cloud fallback, automatic model downloads or manual retry button. AI-extracted values remain provisional. Recovery is bounded; scans can remain unresolved.
+
+## v0.9 changes
+- Actual workbook header aliases for multiline NOTOC fields (NBR of Packages, Net(or Gross) quantity Transp.Ind, ULD ID and POSITION, etc.).
+- Separate unmapped-column from blank-cell results. Preserve quantity unit and gross/net designation; numeric class presentation such as 9.0 vs 9 is treated as formatting.
+- Candidate mappings use explicit AWB first, then filename AWB as candidate evidence and unique group signatures. Unique stronger candidates outrank weaker candidates; conflicting equally strong candidates remain unresolved. No source AWB is fabricated.
+- Visual row/cell overlays and unmatched-source panel. Source document page, evidence, zoom, and literal text-layer highlight.
+- Lightweight SVG/CSS office with walking courier, paper handoff, active desk and live stage/file labels. No external visual assets or artificial delays to AI processing.
+- AI recovery accepts structured arrays or single objects with entry evidence and normalizes combined quantity/unit strings. Bare UN digits recover only with an explicit matching prefix in extracted text; missing basis remains missing. Prefer valid attempts over incomplete ones, without suppressing group-count conflicts.
+
+## Verification completed in development
+27 Node unit tests pass; JavaScript syntax checks pass. Independent regression using cell values read from the supplied legacy XLS and coordinates extracted from four digital PDFs: 18 NOTOC DG rows detected, 16 native source groups extracted, 15 provisional links, one unlinked source group. Chromium fixture test exercised the actual UI modules with the extracted data and original page images: row 35 opens 12355.pdf, correct quantity evidence appears, unlinked entry is visible, filter and pause work. This is not a full Vite/SheetJS/PDF.js/Ollama integration test.
+
+## Limitations
+Npm access was unavailable in the development environment, so the production Vite build could not be run here. Actual live Ollama inference on the three scanned documents, handwriting extraction, browser PDF.js and SheetJS end-to-end upload, and runtime resource consumption remain unverified. Preview uses a read-only HTML reconstruction, not pixel-identical Excel rendering; complex formatting, charts, formulas and sheet objects are not reproduced. Exact field highlighting is only available when a unique literal text item is found. Automatic mappings remain candidates when shipment identity is not independently supported. Review the full originals before operational use.
