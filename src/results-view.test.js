@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {organiseFindings} from './results-view.js';
+const base={sheet:'NOTOC',row:8,awb:'722-12345678',association:'confirmed-awb',field:'quantity',result:'incorrect'};
+test('confirmed differences are grouped by row, not by field',()=>{const groups=organiseFindings([base,{...base,field:'packages'},{...base,field:'un',result:'correct'}],[]);assert.equal(groups.length,1);assert.equal(groups[0].bucket,'correction');assert.equal(groups[0].items.length,2);});
+test('unconfirmed matching or AI source review cannot become confirmed correction',()=>{for(const r of [{...base,association:'content-candidate'},{...base,sourceReview:true},{...base,association:'filename-candidate',result:'correct'}])assert.equal(organiseFindings([r],[])[0].bucket,'review');});
+test('missing source group is distinct and not assigned an AWB',()=>{const r={row:null,entry:4,sourceStatus:'missing',result:'incorrect',dgd:'ID8000 · 9 × 4.72 KG G',awb:''};const g=organiseFindings([r],[])[0];assert.equal(g.bucket,'missing');assert.equal(g.items[0].awb,'');});
+test('station check remains independent, with blank unloading reported as correction',()=>{const stations=[{field:'loading',result:'correct'},{field:'unloading',sheet:'NOTOC',row:38,cell:'A38',actual:'',expected:'ICN',result:'missing'}];const g=organiseFindings([],stations)[0];assert.equal(g.bucket,'correction');assert.equal(g.items[0].cell,'A38');assert.equal(g.items[0].actual,'');});
+test('unknowns and failed source pages remain visible in review category',()=>{const g=organiseFindings([{...base,result:'unknown'}],[{field:'loading',result:'unknown'}],['unreadable page']);assert.equal(g.length,3);assert.ok(g.every(x=>x.bucket==='review'));});
+test('presentation does not mutate verification records',()=>{const report=[base],stations=[{field:'unloading',result:'incorrect'}],before=JSON.stringify({report,stations});organiseFindings(report,stations);assert.equal(JSON.stringify({report,stations}),before);});
