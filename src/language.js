@@ -184,61 +184,6 @@ Unloading station column not found or unclear.|未找到卸载站栏位或栏位
 Unloading station cell is unclear.|卸载站单元格不明确。
 No dangerous goods entries found.|未找到危险品条目。
 Checking shipment details and stations|正在核对货物资料与站点
-Confirmed flight stations|已确认航班站点
-Review findings before using the NOTOC.|使用 NOTOC 前请复核检查结果。
-NOTOC corrections|NOTOC 待更正项
-Missing DG groups|缺少的危险品申报组
-Items to review|待复核项
-DG rows checked|已核对危险品行
-station checks match your input|项站点核对与输入相符
-DG groups read|个已读取危险品申报组
-No differences found in completed checks. Original document review is still required.|已完成的核对未发现差异，仍需复核原始文件。
-Corrections needed|需要更正
-Check these NOTOC values against the reference shown.|请根据所示依据核对 NOTOC 内容。
-Missing dangerous goods entries|缺少危险品条目
-Check the original declaration and add the missing entry only after confirmation.|请核对原始申报单，确认后再补充缺少的条目。
-Manual review required|需要人工复核
-These items could not be fully verified. They are not confirmed NOTOC errors.|这些项目未能完全核实，并非已确认的 NOTOC 错误。
-Source document unreadable|原始文件需要复核
-Missing NOTOC entry|NOTOC 缺少条目
-Shipment details to review|待复核货物资料
-DG details differ|危险品资料不符
-Entered station|输入站点
-Station is missing in NOTOC.|NOTOC 缺少站点。
-Station differs from your input.|站点与您的输入不符。
-Station cannot be confirmed.|无法确认站点。
-Field|栏位
-Fields requiring confirmation|需要确认的栏位
-Value agrees; source link needs confirmation.|数值相符，但需确认对应原始文件。
-Cannot verify from supplied source.|无法根据提供的原始文件核实。
-Confirm the shipment match and original source before making changes.|更改前请确认货物匹配及原始文件。
-View original document|查看原始文件
-View NOTOC|查看 NOTOC
-Station checks use your entered codes. DG checks use the original DGD / AWB. Results are not regulatory approval.|站点依据您输入的代码核对。危险品资料依据原始 DGD / AWB 核对。结果不代表法规批准。
-Not stated|未填写
-Print summary|打印摘要
-View NOTOC and original documents|查看 NOTOC 与原始文件
-View all station checks|查看全部站点核对结果
-View all DG field comparisons|查看全部危险品栏位核对结果
-Review original source pages|复核原始文件页面
-Export report data|导出报告数据
-Verification results|核对结果
-Air Waybill|航空运单
-Destination|目的地
-Proper Shipping Name|正确运输名称
-Technical Name|技术名称
-Class / Division|类别 / 项别
-Subsidiary Hazard|次要危险性
-Packing Group|包装等级
-Number of Packages|件数
-Quantity|数量
-Unit|单位
-Net / Gross|净重 / 毛重
-Overpack|集合包装
-Radioactive Category|放射性类别
-Cargo Aircraft Only|仅限货机
-Loading Position|装载位置
-Check every original page, including pages with no extracted entries. Confirm each shipment against the correct original document.|请核对每一页原始文件，包括未读取到条目的页面，并确认每票货物对应正确的原始文件。
 DOCUMENT CHECKING|文件检查`.split('\n').map(x=>x.split('|')));
 export function translate(value,lang){return lang==='zh'?(zh[value]??value):value;}
 export function initLanguage(){const select=document.getElementById('language');let lang='en';try{lang=localStorage.getItem('dnp-language')==='zh'?'zh':'en';}catch{}select.value=lang;const originals=new WeakMap();const reverse=new Map(Object.entries(zh).map(([a,b])=>[b,a]));
