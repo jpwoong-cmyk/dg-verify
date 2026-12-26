@@ -133,7 +133,58 @@ Discrepancy|不一致
 Review difference|差异待复核
 Possible source|可能的来源
 No confirmed source|未确认来源
-Values agree (check link status)|数值一致（请确认匹配状态）`.split('\n').map(x=>x.split('|')));
+Values agree (check link status)|数值一致（请确认匹配状态）
+Flight information|航班信息
+Confirm the loading and unloading stations.|请确认装载站和卸载站。
+Station of Loading|装载站
+Station of Unloading|卸载站
+Enter two different three-letter airport codes.|请输入两个不同的三字母机场代码。
+Cancel|取消
+Confirm & Check Documents|确认并检查文件
+Stations entered by user (not verified from documents).|站点由用户输入（未经文件核实）。
+Processing options|处理选项
+Low Memory Mode (recommended)|低内存模式（推荐）
+Save progress on this computer|在本机保存进度
+Low Memory Mode helps on computers with limited memory. All document checks remain the same.|低内存模式适用于内存有限的电脑。核对标准不变。
+Saved work contains cargo information. Select the same files in the same order to resume. Clear saved work when finished.|保存的记录包含货物资料。继续时请按相同顺序选择相同文件。完成后请清除记录。
+Review the original documents before using the results.|使用结果前请复核原始文件。
+Open verification results ↓|查看核对结果 ↓
+Verification results|核对结果
+Open Ollama on this computer before checking documents. Contact IT if the connection fails.|检查前请打开本机 Ollama。连接失败时请联系 IT。
+Connected. Ready to check documents.|已连接，可以检查文件。
+Connected. Install recommended models to read scanned documents.|已连接。请安装推荐模型以读取扫描件。
+Connection unavailable. Open Ollama or contact IT.|无法连接。请打开 Ollama 或联系 IT。
+Testing connection…|正在测试连接…
+Low Memory Mode is active.|低内存模式已启用。
+Balanced mode is active.|均衡模式已启用。
+Station checks|站点核对
+Compared with the stations you entered, not verified against the DGD.|与您输入的站点核对，未依据 DGD 核实。
+Matches|相符
+Needs attention|需要注意
+Stations to review|需复核的站点
+View matching stations|查看相符的站点
+All checked NOTOC stations match your entries.|已核对的 NOTOC 站点均与您的输入相符。
+Station checks were not completed.|站点核对未完成。
+Station|站点
+Entered|您的输入
+Result|结果
+Cell|单元格
+Remarks|备注
+Blank|空白
+Wrong station|站点不符
+Missing station|缺少站点
+Cannot check station|无法核对站点
+The station does not match your entry.|站点与您的输入不符。
+The NOTOC station is missing.|NOTOC 缺少站点。
+Check the station written in the NOTOC.|请复核 NOTOC 所填写的站点。
+Loading station field not found.|未找到装载站栏位。
+More than one possible loading station. Please check.|找到多个可能的装载站，请复核。
+Loading station value not found.|未找到装载站内容。
+Unloading station column not found or unclear.|未找到卸载站栏位或栏位不明确。
+Unloading station cell is unclear.|卸载站单元格不明确。
+No dangerous goods entries found.|未找到危险品条目。
+Checking shipment details and stations|正在核对货物资料与站点
+DOCUMENT CHECKING|文件检查`.split('\n').map(x=>x.split('|')));
 export function translate(value,lang){return lang==='zh'?(zh[value]??value):value;}
 export function initLanguage(){const select=document.getElementById('language');let lang='en';try{lang=localStorage.getItem('dnp-language')==='zh'?'zh':'en';}catch{}select.value=lang;const originals=new WeakMap();const reverse=new Map(Object.entries(zh).map(([a,b])=>[b,a]));
 // Only exact application labels; exclude all evidence and workbook containers.
