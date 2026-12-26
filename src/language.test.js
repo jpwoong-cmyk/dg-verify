@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {translate} from './language.js';
+test('UI dictionary translates labels and preserves unknown source strings',()=>{assert.equal(translate('Office','zh'),'办公室');assert.equal(translate('Office','en'),'Office');assert.equal(translate('CONSUMER COMMODITY','zh'),'CONSUMER COMMODITY');assert.equal(translate('UN3082','zh'),'UN3082');});
